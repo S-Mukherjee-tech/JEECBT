@@ -1,0 +1,6 @@
+{
+  "name": "ParikshaCBT",
+  "description": "Convert any JEE Main or IIT Advanced test PDF into an authentic NTA and TCS iON computer-based mock test with smart PDF compression, LaTeX rendering, diagram cropping, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
