@@ -60,24 +60,23 @@ export const ResultAnalytics: React.FC<ResultAnalyticsProps> = ({
 
   return (
     <div className="relative z-10 min-h-screen flex flex-col">
-      <header className="sticky top-0 z-30 liquid-glass-subtle border-x-0 border-t-0 px-5 md:px-10 py-3.5">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="sticky top-2.5 sm:top-3.5 z-30 w-full px-3 sm:px-6 lg:px-10">
+        <header className="max-w-5xl mx-auto rounded-2xl liquid-glass-nav px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={onBackHome}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-900/10 dark:hover:bg-white/10 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-2.5 py-1.5 rounded-xl text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-900/[0.07] dark:hover:bg-white/10 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Home
+              <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
+              <span className="hidden sm:inline">Home</span>
             </button>
             <div className="min-w-0">
-              <div className="text-sm font-bold text-slate-950 dark:text-white truncate">
-                Score Report — {attempt.paperTitle}
+              <div className="text-sm sm:text-[15.5px] font-extrabold tracking-[-0.02em] text-slate-950 dark:text-white truncate">
+                {attempt.paperTitle}
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono-tabular">
-                {attempt.pattern === "mains" ? "JEE Main" : "JEE Advanced"} · {attempt.candidateName} ·{" "}
-                {Math.max(1, Math.round(attempt.timeTakenSeconds / 60))}m used
+              <div className="text-xs text-slate-600 dark:text-slate-300 font-mono-tabular truncate">
+                {attempt.pattern === "mains" ? "JEE Main" : "Advanced"} · {Math.max(1, Math.round(attempt.timeTakenSeconds / 60))}m
               </div>
             </div>
           </div>
@@ -86,30 +85,29 @@ export const ResultAnalytics: React.FC<ResultAnalyticsProps> = ({
             <button
               type="button"
               onClick={exportJson}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-900/15 dark:border-white/15 hover:bg-slate-900/10 dark:hover:bg-white/10 text-slate-900 dark:text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="hidden sm:flex px-3 py-1.5 rounded-xl text-[13px] font-semibold border border-slate-900/12 dark:border-white/15 bg-white/45 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 text-slate-900 dark:text-white items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
             >
-              <Download className="w-3.5 h-3.5" />
-              Export JSON
+              <Download className="w-3.5 h-3.5" strokeWidth={2.2} />
+              Export
             </button>
             {paper && (
               <button
                 type="button"
                 onClick={() => onRetake(paper)}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                style={{ backgroundColor: "var(--accent-primary)" }}
+                className="btn-glossy px-4 py-1.5 rounded-xl text-[13px] font-bold text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5" strokeWidth={2.3} />
                 Retake
               </button>
             )}
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-5 md:px-10 py-8 space-y-6">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-6">
         {/* KPI Summary Strip */}
-        <section className="liquid-glass rounded-3xl p-6 md:p-7 text-slate-900 dark:text-slate-100">
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
+        <section className="liquid-glass rounded-3xl p-5 sm:p-7 text-slate-900 dark:text-slate-100">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 sm:gap-6">
             <div className="col-span-2 lg:col-span-1">
               <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 Total Score
@@ -231,7 +229,7 @@ export const ResultAnalytics: React.FC<ResultAnalyticsProps> = ({
             <h2 className="text-lg font-bold text-slate-950 dark:text-white">
               Question-by-Question Review
             </h2>
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl liquid-glass-subtle">
+            <div className="flex items-center gap-1 p-1 rounded-xl liquid-glass-subtle overflow-x-auto max-w-full">
               {(
                 [
                   ["all", "All"],
@@ -239,14 +237,14 @@ export const ResultAnalytics: React.FC<ResultAnalyticsProps> = ({
                   ["partial", "Partial"],
                   ["incorrect", "Incorrect"],
                   ["unattempted", "Unattempted"],
-                  ["pending_key", "Pending Key"],
+                  ["pending_key", "Pending"],
                 ] as Array<[FilterMode, string]>
               ).map(([mode, label]) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setFilter(mode)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1.5 text-[13px] font-medium rounded-lg cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     filter === mode
                       ? "bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm"
                       : "text-slate-700 dark:text-slate-300"

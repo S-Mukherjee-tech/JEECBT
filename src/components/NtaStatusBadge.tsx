@@ -24,17 +24,17 @@ export const NtaStatusBadge: React.FC<NtaStatusBadgeProps> = ({
 }) => {
   const dims =
     size === "sm"
-      ? "w-7 h-7 text-[11px]"
+      ? "w-8 h-7 text-[12px]"
       : size === "lg"
-      ? "w-10 h-10 text-sm"
-      : "w-9 h-8 text-xs";
+      ? "w-11 h-10 text-sm"
+      : "w-10 h-9 text-[13px]";
 
   const ringClass = active ? "ring-2 ring-offset-1 ring-blue-700" : "";
 
   if (status === "not_visited") {
     return (
       <span
-        className={`relative inline-flex items-center justify-center font-semibold font-mono-tabular select-none rounded-[3px] border border-[#9aa5b1] bg-[#eceff3] text-[#1f2933] ${dims} ${ringClass}`}
+        className={`relative inline-flex items-center justify-center font-semibold font-mono-tabular select-none rounded-[4px] border border-[#9aa5b1] bg-[#eceff3] text-[#1f2933] ${dims} ${ringClass}`}
       >
         {label}
       </span>
@@ -52,7 +52,7 @@ export const NtaStatusBadge: React.FC<NtaStatusBadgeProps> = ({
             strokeWidth="1"
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center pb-1 text-white font-bold font-mono-tabular">
+        <span className="absolute inset-0 flex items-center justify-center pb-1 text-white font-semibold font-mono-tabular">
           {label}
         </span>
       </span>
@@ -70,7 +70,7 @@ export const NtaStatusBadge: React.FC<NtaStatusBadgeProps> = ({
             strokeWidth="1"
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center pt-1 text-white font-bold font-mono-tabular">
+        <span className="absolute inset-0 flex items-center justify-center pt-1 text-white font-semibold font-mono-tabular">
           {label}
         </span>
       </span>
@@ -80,7 +80,7 @@ export const NtaStatusBadge: React.FC<NtaStatusBadgeProps> = ({
   if (status === "marked_review") {
     return (
       <span className={`relative inline-flex items-center justify-center select-none ${dims} ${ringClass}`}>
-        <span className="w-8 h-8 rounded-full bg-[#5b3a82] border border-[#452866] text-white font-bold font-mono-tabular flex items-center justify-center">
+        <span className="w-8 h-8 rounded-full bg-[#5b3a82] border border-[#452866] text-white font-semibold font-mono-tabular flex items-center justify-center">
           {label}
         </span>
       </span>
@@ -90,7 +90,7 @@ export const NtaStatusBadge: React.FC<NtaStatusBadgeProps> = ({
   // answered_marked
   return (
     <span className={`relative inline-flex items-center justify-center select-none ${dims} ${ringClass}`}>
-      <span className="w-8 h-8 rounded-full bg-[#5b3a82] border border-[#452866] text-white font-bold font-mono-tabular flex items-center justify-center">
+      <span className="w-8 h-8 rounded-full bg-[#5b3a82] border border-[#452866] text-white font-semibold font-mono-tabular flex items-center justify-center">
         {label}
       </span>
       <span

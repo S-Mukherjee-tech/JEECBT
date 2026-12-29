@@ -120,3 +120,13 @@ export function saveActiveSession(session: ActiveExamSession | null): void {
     // Ignore storage quota errors
   }
 }
+
+export function clearAllStudyData(): void {
+  try {
+    localStorage.removeItem(KEYS.papers);
+    localStorage.removeItem(KEYS.attempts);
+    localStorage.removeItem(KEYS.session);
+  } catch {
+    // Ignore storage removal errors
+  }
+}

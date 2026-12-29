@@ -37,27 +37,38 @@ export const ExtractionProgress: React.FC<ExtractionProgressProps> = ({
   const totalQs = state.counts.Mathematics + state.counts.Physics + state.counts.Chemistry;
 
   return (
-    <div className="relative z-10 min-h-screen flex items-center justify-center p-6">
-      <div className="liquid-glass w-full max-w-xl rounded-3xl p-7 md:p-8 text-slate-900 dark:text-slate-100 space-y-6">
-        <div className="flex items-start gap-4">
-          <div className="mt-0.5 shrink-0">
+    <div className="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <div className="liquid-glass w-full max-w-lg rounded-3xl p-6 sm:p-7 text-slate-900 dark:text-slate-100 space-y-6">
+        <div className="flex items-start gap-3.5">
+          <div
+            className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-white"
+            style={{
+              background:
+                state.phase === "error"
+                  ? "linear-gradient(145deg, #f87171 0%, #dc2626 100%)"
+                  : state.phase === "done"
+                  ? "linear-gradient(145deg, #34d399 0%, #059669 100%)"
+                  : "linear-gradient(145deg, #38bdf8 0%, #2563eb 100%)",
+              boxShadow: "0 8px 18px -8px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255,255,255,0.45)",
+            }}
+          >
             {state.phase === "error" ? (
-              <AlertCircle className="w-7 h-7 text-red-600 dark:text-red-400" />
+              <AlertCircle className="w-5 h-5" strokeWidth={2.3} />
             ) : state.phase === "done" ? (
-              <CheckCircle2 className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-5 h-5" strokeWidth={2.3} />
             ) : (
-              <Loader2 className="w-7 h-7 animate-spin text-blue-600 dark:text-blue-400" />
+              <Loader2 className="w-5 h-5 animate-spin" strokeWidth={2.3} />
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold tracking-tight truncate">
+            <h2 className="text-xl font-extrabold tracking-[-0.025em]">
               {state.phase === "error"
-                ? "Extraction interrupted"
+                ? "Could not read PDF"
                 : state.phase === "done"
-                ? "Paper ready for review"
-                : "Converting PDF to CBT format"}
+                ? "Ready for review"
+                : "Preparing your mock test"}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 truncate">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-0.5 truncate">
               {fileName}
             </p>
           </div>
@@ -65,67 +76,69 @@ export const ExtractionProgress: React.FC<ExtractionProgressProps> = ({
 
         {/* Progress Track */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-800 dark:text-slate-200">
+          <div className="flex items-center justify-between gap-2 text-[13px]">
+            <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
               {state.statusMessage}
             </span>
-            <span className="font-mono-tabular text-slate-600 dark:text-slate-400">
+            <span className="font-mono-tabular font-bold text-slate-800 dark:text-slate-200 shrink-0">
               {pct}%
             </span>
           </div>
-          <div className="h-2.5 w-full rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden">
+          <div className="h-2.5 w-full rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden shadow-inner">
             <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                state.phase === "error"
-                  ? "bg-red-500"
-                  : state.phase === "done"
-                  ? "bg-emerald-500"
-                  : "bg-blue-600"
-              }`}
-              style={{ width: `${state.phase === "error" ? Math.max(pct, 15) : pct}%` }}
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${state.phase === "error" ? Math.max(pct, 15) : pct}%`,
+                background:
+                  state.phase === "error"
+                    ? "linear-gradient(90deg, #f87171, #dc2626)"
+                    : state.phase === "done"
+                    ? "linear-gradient(90deg, #34d399, #059669)"
+                    : "linear-gradient(90deg, #38bdf8, #2563eb)",
+              }}
             />
           </div>
         </div>
 
-        {/* Compression & Extracted Counts */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-900/10 dark:border-white/10">
+        {/* Clean Numeric Summary */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-900/10 dark:border-white/10">
           <div>
-            <div className="text-[11px] text-slate-600 dark:text-slate-400">Pages</div>
-            <div className="text-lg font-semibold font-mono-tabular">{state.pageCount}</div>
+            <div className="text-xs text-slate-600 dark:text-slate-400">Pages</div>
+            <div className="text-lg font-semibold font-mono-tabular mt-0.5">{state.pageCount}</div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-600 dark:text-slate-400">PDF Optimized</div>
-            <div className="text-sm font-semibold font-mono-tabular mt-0.5">
+            <div className="text-xs text-slate-600 dark:text-slate-400">Optimized</div>
+            <div className="text-base font-semibold font-mono-tabular mt-1">
               {state.compressedBytes > 0
                 ? formatBytes(state.compressedBytes)
                 : formatBytes(state.originalBytes)}
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-600 dark:text-slate-400">Questions Found</div>
-            <div className="text-lg font-semibold font-mono-tabular">{totalQs}</div>
+            <div className="text-xs text-slate-600 dark:text-slate-400">Questions</div>
+            <div className="text-lg font-semibold font-mono-tabular mt-0.5">{totalQs}</div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-600 dark:text-slate-400">M / P / C</div>
-            <div className="text-sm font-semibold font-mono-tabular mt-0.5">
+            <div className="text-xs text-slate-600 dark:text-slate-400">M / P / C</div>
+            <div className="text-base font-semibold font-mono-tabular mt-1">
               {state.counts.Mathematics} / {state.counts.Physics} / {state.counts.Chemistry}
             </div>
           </div>
         </div>
 
         {state.errorMessage && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-800 dark:text-red-200 leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-[13px] text-red-800 dark:text-red-200 leading-relaxed">
             {state.errorMessage}
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-1">
+        <div className="flex items-center justify-end pt-1">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-900/10 dark:hover:bg-white/10 transition-colors cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-900/10 dark:hover:bg-white/10 transition-colors cursor-pointer flex items-center gap-1.5"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             {state.phase === "error" ? "Back to Home" : "Cancel"}
           </button>
         </div>

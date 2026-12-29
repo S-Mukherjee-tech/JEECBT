@@ -1,5 +1,5 @@
 import React from "react";
-import { X, Sun, Moon, Monitor, Check } from "lucide-react";
+import { X, Sun, Moon, Monitor, Check, Palette } from "lucide-react";
 import type { ThemeMode, ThemeSettings } from "../types/exam";
 import { ACCENTS, WALLPAPERS } from "../lib/defaults";
 
@@ -33,31 +33,44 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="liquid-glass w-full max-w-xl rounded-2xl p-6 text-slate-900 dark:text-slate-100 transition-all duration-200"
+        className="liquid-glass w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6 text-slate-900 dark:text-slate-100 transition-all duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-4 border-b border-slate-900/10 dark:border-white/10">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight">Appearance &amp; Theme</h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Applies to the home workspace. Exam screens always follow official NTA / TCS iON styling.
-            </p>
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-900/10 dark:border-white/10">
+          <div className="flex items-center gap-3">
+            <span
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0"
+              style={{
+                background: "linear-gradient(145deg, #38bdf8 0%, #2563eb 100%)",
+                boxShadow:
+                  "0 8px 18px -8px rgba(37, 99, 235, 0.7), inset 0 1px 0 rgba(255,255,255,0.45)",
+              }}
+              aria-hidden="true"
+            >
+              <Palette className="w-5 h-5" strokeWidth={2.2} />
+            </span>
+            <div>
+              <h2 className="text-lg font-extrabold tracking-[-0.025em]">Appearance</h2>
+              <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">
+                Customize your workspace. Exam screens keep official NTA styling.
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close appearance settings"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-900/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-900/10 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={2.2} />
           </button>
         </div>
 
-        <div className="mt-5 space-y-6">
+        <div className="mt-5 space-y-5">
           {/* Display Mode */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-              Display Mode
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-2">
+              Theme Mode
             </label>
             <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900/8 dark:bg-white/8">
               {modes.map((m) => {
@@ -67,7 +80,7 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
                     key={m.id}
                     type="button"
                     onClick={() => onChange({ ...settings, mode: m.id })}
-                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-[13px] font-medium transition-all cursor-pointer whitespace-nowrap ${
                       active
                         ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
                         : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -83,10 +96,10 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
 
           {/* Wallpaper Picker */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-              Desktop Wallpaper
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-2">
+              Wallpaper
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {WALLPAPERS.map((wp) => {
                 const selected = settings.wallpaper === wp.id;
                 return (
@@ -118,7 +131,7 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="px-2 py-1.5 text-[11px] font-medium bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 truncate">
+                    <div className="px-2 py-1.5 text-xs font-medium bg-white/85 dark:bg-slate-900/85 text-slate-800 dark:text-slate-200 truncate">
                       {wp.name}
                     </div>
                   </button>
@@ -129,10 +142,10 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
 
           {/* Accent Color */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-              Accent Tint
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-2">
+              Accent Color
             </label>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {ACCENTS.map((acc) => {
                 const selected = settings.accent === acc.id;
                 return (
@@ -140,10 +153,10 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
                     key={acc.id}
                     type="button"
                     onClick={() => onChange({ ...settings, accent: acc.id })}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer whitespace-nowrap ${
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium border transition-all cursor-pointer whitespace-nowrap ${
                       selected
-                        ? "border-slate-900 dark:border-white bg-white/80 dark:bg-slate-800 text-slate-900 dark:text-white"
-                        : "border-slate-900/10 dark:border-white/15 bg-white/40 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70"
+                        ? "border-slate-900 dark:border-white bg-white/85 dark:bg-slate-800 text-slate-900 dark:text-white"
+                        : "border-slate-900/10 dark:border-white/15 bg-white/45 dark:bg-slate-900/45 text-slate-700 dark:text-slate-300 hover:bg-white/75 dark:hover:bg-slate-800/75"
                     }`}
                   >
                     <span
@@ -162,12 +175,12 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="glass-blur-slider"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="text-[13px] font-semibold text-slate-700 dark:text-slate-200"
               >
-                Glass Translucency (Blur)
+                Glass Blur
               </label>
-              <span className="font-mono-tabular text-xs text-slate-600 dark:text-slate-400">
-                {settings.glassBlur}px
+              <span className="font-mono-tabular text-[13px] text-slate-600 dark:text-slate-300">
+                {settings.glassBlur} px
               </span>
             </div>
             <input
@@ -185,13 +198,13 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
           </div>
 
           {/* Timer Sound Cue */}
-          <div className="flex items-center justify-between pt-3 border-t border-slate-900/10 dark:border-white/10">
+          <div className="flex items-center justify-between gap-4 pt-3 border-t border-slate-900/10 dark:border-white/10">
             <div>
-              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                Timer Warning Chime
+              <div className="text-[13px] font-semibold text-slate-800 dark:text-slate-200">
+                Timer Reminder Sound
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                Subtle beep at 15 minutes and 5 minutes remaining
+              <div className="text-xs text-slate-600 dark:text-slate-400">
+                Soft chime at 15 and 5 minutes left
               </div>
             </div>
             <button

@@ -27,6 +27,7 @@ import {
   buildPaperFromExtractedBatches,
 } from "./lib/scoring";
 import {
+  clearAllStudyData,
   deleteSavedPaper,
   loadActiveSession,
   loadAttempts,
@@ -47,13 +48,21 @@ import { ExamInstructions } from "./components/ExamInstructions";
 import { NtaCbtExam } from "./components/NtaCbtExam";
 import { ResultAnalytics } from "./components/ResultAnalytics";
 import { ThemeSettingsModal } from "./components/ThemeSettingsModal";
+import { LegalModal, type LegalTab } from "./components/LegalModal";
+import {
+  ApiHttpError,
+  buildPayloadSafeBatches,
+  safeFetchJson,
+} from "./lib/apiClient";
 
-const BATCH_SIZE = 3; // 3 compressed pages per Gemini call for high accuracy & zero timeouts
+const MAX_PAGES_PER_BATCH = 2; // Keeps every request fast and comfortably under Vercel's 4.5 MB body limit
 
 export default function App() {
   const [view, setView] = useState<AppView>("home");
   const [themeSettings, setThemeSettings] = useState<ThemeSettings>(() => loadThemeSettings());
   const [themeModalOpen, setThemeModalOpen] = useState(false);
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalTab>("privacy");
 
   const [savedPapers, setSavedPapers] = useState<ExamPaper[]>(() => loadSavedPapers());
   const [attempts, setAttempts] = useState<AttemptRecord[]>(() => loadAttempts());
@@ -113,16 +122,14 @@ export default function App() {
       pages?: Array<{ pageNumber: number; mimeType: string; data: string }>
     ): Promise<number> => {
       if (!currentPaper) return 0;
-      const resp = await fetch("/api/extract/answer-key", {
+      const data = await safeFetchJson<{ answers?: unknown[] }>("/api/extract/answer-key", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, pages }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data?.error || "Failed to parse answer key.");
-      }
-      const answers = Array.isArray(data?.answers) ? data.answers : [];
+      const answers = Array.isArray(data?.answers)
+        ? (data.answers as Parameters<typeof applyAnswerKeysToPaper>[1])
+        : [];
       const { updatedPaper, matchedCount } = applyAnswerKeysToPaper(currentPaper, answers);
       setCurrentPaper(updatedPaper);
       if (!updatedPaper.isSample) {
@@ -157,6 +164,14 @@ export default function App() {
     });
 
     try {
+      // Fast pre-flight check so missing API routes or API keys fail cleanly right away
+      const health = await safeFetchJson<{ ok?: boolean; hasApiKey?: boolean }>("/api/health");
+      if (!health?.hasApiKey) {
+        throw new Error(
+          "GEMINI_API_KEY is not configured on this server. Add it in Vercel Project Settings > Environment Variables (or Settings > Secrets in AI Studio) and redeploy."
+        );
+      }
+
       const info = await inspectPdfFile(params.file);
       const selectedPages = parsePageRange(params.pageRange, info.pageCount);
       if (selectedPages.length === 0) {
@@ -166,12 +181,13 @@ export default function App() {
       const { pages, summary } = await renderAndCompressPdfPages(
         params.file,
         selectedPages,
-        (current, total, pageNumber) => {
+        (current, total, pageNumber, message) => {
           if (cancelExtractRef.current) return;
           setExtractState((prev) => ({
             ...prev,
             phase: "compressing",
-            statusMessage: `Compressing page ${pageNumber} (${current}/${total}) into operational range...`,
+            statusMessage:
+              message || `Reducing page ${pageNumber} (${current}/${total})...`,
             pageCount: total,
             currentStep: Math.round((current / total) * 28),
           }));
@@ -189,14 +205,80 @@ export default function App() {
         statusMessage: "Analyzing questions, LaTeX math, and diagrams...",
       }));
 
-      const totalBatches = Math.ceil(pages.length / BATCH_SIZE);
+      const pageBatches = buildPayloadSafeBatches(pages, MAX_PAGES_PER_BATCH);
+      const totalBatches = pageBatches.length;
       const batches: ExtractedPageBatchResult[] = [];
       let counts = { Mathematics: 0, Physics: 0, Chemistry: 0 };
       let previousContext = "";
 
+      const fetchSingleSlice = async (
+        slice: typeof pages,
+        ctxText: string
+      ): Promise<ExtractedPageBatchResult> => {
+        let lastErr: unknown;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          if (cancelExtractRef.current) {
+            return { questions: [], answerKeys: [] };
+          }
+          try {
+            const batchData = await safeFetchJson<ExtractedPageBatchResult>(
+              "/api/extract/pages",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  examPattern: params.pattern,
+                  previousContext: ctxText,
+                  pages: slice.map((p) => ({
+                    pageNumber: p.pageNumber,
+                    mimeType: p.mimeType,
+                    data: p.base64,
+                  })),
+                }),
+              }
+            );
+            return {
+              questions: Array.isArray(batchData.questions) ? batchData.questions : [],
+              answerKeys: Array.isArray(batchData.answerKeys) ? batchData.answerKeys : [],
+              detectedPaperTitle: batchData.detectedPaperTitle,
+              detectedDurationMinutes: batchData.detectedDurationMinutes,
+            };
+          } catch (err) {
+            lastErr = err;
+            const retryable =
+              err instanceof ApiHttpError ? err.isRetryable : false;
+            // Don't waste retries here if we can immediately split a multi-page batch
+            if (
+              slice.length > 1 &&
+              err instanceof ApiHttpError &&
+              err.isSplitRetryable
+            ) {
+              throw err;
+            }
+            if (!retryable || attempt === 1) throw err;
+            await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
+          }
+        }
+        throw lastErr;
+      };
+
+      const recordBatchResult = (normalized: ExtractedPageBatchResult) => {
+        batches.push(normalized);
+        for (const q of normalized.questions ?? []) {
+          const s = q.subject as SubjectName;
+          if (s === "Mathematics" || s === "Physics" || s === "Chemistry") {
+            counts = { ...counts, [s]: counts[s] + 1 };
+          }
+        }
+        const lastQ = (normalized.questions ?? []).at(-1);
+        if (lastQ) {
+          previousContext = `Last question seen was ${lastQ.subject} ${lastQ.sectionName ?? ""} Q${lastQ.questionNumber} (${lastQ.type}).`;
+        }
+      };
+
       for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
         if (cancelExtractRef.current) return;
-        const slice = pages.slice(bIdx * BATCH_SIZE, (bIdx + 1) * BATCH_SIZE);
+        const slice = pageBatches[bIdx];
         const pageNums = slice.map((p) => p.pageNumber).join(", ");
 
         setExtractState((prev) => ({
@@ -206,42 +288,27 @@ export default function App() {
           currentStep: 30 + Math.round((bIdx / totalBatches) * 52),
         }));
 
-        const resp = await fetch("/api/extract/pages", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            examPattern: params.pattern,
-            previousContext,
-            pages: slice.map((p) => ({
-              pageNumber: p.pageNumber,
-              mimeType: p.mimeType,
-              data: p.base64,
-            })),
-          }),
-        });
+        try {
+          const normalized = await fetchSingleSlice(slice, previousContext);
+          recordBatchResult(normalized);
+        } catch (err) {
+          const canSplit =
+            slice.length > 1 &&
+            err instanceof ApiHttpError &&
+            err.isSplitRetryable;
+          if (!canSplit) throw err;
 
-        const batchData = (await resp.json()) as ExtractedPageBatchResult & { error?: string };
-        if (!resp.ok) {
-          throw new Error(batchData?.error || `Extraction failed on page(s) ${pageNums}.`);
-        }
-
-        batches.push({
-          questions: Array.isArray(batchData.questions) ? batchData.questions : [],
-          answerKeys: Array.isArray(batchData.answerKeys) ? batchData.answerKeys : [],
-          detectedPaperTitle: batchData.detectedPaperTitle,
-          detectedDurationMinutes: batchData.detectedDurationMinutes,
-        });
-
-        for (const q of batchData.questions ?? []) {
-          const s = q.subject as SubjectName;
-          if (s === "Mathematics" || s === "Physics" || s === "Chemistry") {
-            counts = { ...counts, [s]: counts[s] + 1 };
+          // Automatically recover from timeouts / payload limits by extracting 1 page at a time
+          for (const singlePage of slice) {
+            if (cancelExtractRef.current) return;
+            setExtractState((prev) => ({
+              ...prev,
+              phase: "extracting",
+              statusMessage: `Retrying page ${singlePage.pageNumber} individually for stability...`,
+            }));
+            const singleResult = await fetchSingleSlice([singlePage], previousContext);
+            recordBatchResult(singleResult);
           }
-        }
-
-        const lastQ = (batchData.questions ?? []).at(-1);
-        if (lastQ) {
-          previousContext = `Last question seen was ${lastQ.subject} ${lastQ.sectionName ?? ""} Q${lastQ.questionNumber} (${lastQ.type}).`;
         }
 
         setExtractState((prev) => ({
@@ -322,19 +389,19 @@ export default function App() {
               data: p.base64,
             }));
           }
-          const resp = await fetch("/api/extract/answer-key", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              text: params.answerKeyText.trim(),
-              pages: keyPagesPayload,
-            }),
-          });
-          if (resp.ok) {
-            const keyJson = await resp.json();
-            if (Array.isArray(keyJson?.answers)) {
-              paper = applyAnswerKeysToPaper(paper, keyJson.answers).updatedPaper;
+          const keyJson = await safeFetchJson<{ answers?: unknown[] }>(
+            "/api/extract/answer-key",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                text: params.answerKeyText.trim(),
+                pages: keyPagesPayload,
+              }),
             }
+          );
+          if (Array.isArray(keyJson?.answers)) {
+            paper = applyAnswerKeysToPaper(paper, keyJson.answers as Parameters<typeof applyAnswerKeysToPaper>[1]).updatedPaper;
           }
         } catch {
           // Proceed cleanly to review even if optional key parsing fails
@@ -571,6 +638,10 @@ export default function App() {
           onDeletePaper={handleDeletePaper}
           onViewAttempt={handleViewAttempt}
           onOpenThemeSettings={() => setThemeModalOpen(true)}
+          onOpenLegal={(tab) => {
+            setLegalTab(tab);
+            setLegalModalOpen(true);
+          }}
         />
       )}
 
@@ -616,6 +687,23 @@ export default function App() {
         onClose={() => setThemeModalOpen(false)}
         settings={themeSettings}
         onChange={setThemeSettings}
+      />
+
+      <LegalModal
+        open={legalModalOpen}
+        activeTab={legalTab}
+        onTabChange={setLegalTab}
+        onClose={() => setLegalModalOpen(false)}
+        paperCount={savedPapers.length}
+        attemptCount={attempts.length}
+        onClearLocalData={() => {
+          clearAllStudyData();
+          setSavedPapers([]);
+          setAttempts([]);
+          setActiveSession(null);
+          setCurrentPaper(null);
+          setCurrentAttempt(null);
+        }}
       />
     </div>
   );

@@ -4,70 +4,269 @@
 
 @layer base {
   :root {
-    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --accent-primary: #2563eb;
     --accent-primary-hover: #1d4ed8;
     --accent-soft: rgba(37, 99, 235, 0.12);
     --glass-blur: 24px;
     --glass-bg-light: rgba(255, 255, 255, 0.72);
-    --glass-bg-dark: rgba(18, 22, 30, 0.66);
-    --glass-border-light: rgba(255, 255, 255, 0.58);
-    --glass-border-dark: rgba(255, 255, 255, 0.12);
+    --glass-bg-dark: rgba(15, 20, 30, 0.66);
+    --glass-border-light: rgba(255, 255, 255, 0.72);
+    --glass-border-dark: rgba(255, 255, 255, 0.15);
   }
 
   html {
     font-family: var(--font-body);
+    font-size: 16px;
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
   }
 
+  /* Smooth humanist sans tabular lining numerals — no mechanical/typewriter look */
   .font-mono-tabular {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    letter-spacing: -0.01em;
   }
 }
 
-/* macOS Liquid Glass utilities */
+/* macOS Liquid Glass surfaces */
 .liquid-glass {
-  background: var(--glass-bg-light);
-  backdrop-filter: blur(var(--glass-blur)) saturate(165%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
-  border: 1px solid var(--glass-border-light);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
   box-shadow:
-    0 20px 50px -20px rgba(15, 23, 42, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    0 24px 54px -22px rgba(15, 23, 42, 0.24),
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
 }
 
 .dark .liquid-glass {
-  background: var(--glass-bg-dark);
-  border: 1px solid var(--glass-border-dark);
+  background: linear-gradient(
+    145deg,
+    rgba(24, 31, 46, 0.76) 0%,
+    rgba(13, 18, 28, 0.66) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 24px 60px -20px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 28px 64px -22px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .liquid-glass-subtle {
-  background: rgba(255, 255, 255, 0.52);
-  backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(145%);
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.52) 100%
+  );
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.85)) saturate(165%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.85)) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 10px 26px -14px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 .dark .liquid-glass-subtle {
-  background: rgba(20, 24, 34, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    180deg,
+    rgba(30, 38, 56, 0.62) 0%,
+    rgba(18, 24, 36, 0.52) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 28px -14px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Authentic NTA / TCS iON CBT font stack & crisp isolation */
+/* Floating macOS Liquid Glass Navigation Capsule */
+.liquid-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(248, 250, 252, 0.56) 100%
+  );
+  backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(195%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 18px 42px -16px rgba(15, 23, 42, 0.22),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(15, 23, 42, 0.05),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+}
+
+.dark .liquid-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 38, 56, 0.74) 0%,
+    rgba(14, 19, 30, 0.6) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 20px 48px -14px rgba(0, 0, 0, 0.64),
+    0 4px 12px -4px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Signature Brand Wordmark Effect */
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #0b1220 0%, #1d4ed8 58%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.45));
+}
+
+.dark .brand-wordmark {
+  background: linear-gradient(135deg, #ffffff 0%, #bfdbfe 55%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 8px rgba(56, 189, 248, 0.22));
+}
+
+/* Accent gradient highlight inside Hero Headline */
+.hero-accent-text {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent-primary) 95%, #0f172a) 0%,
+    var(--accent-primary) 48%,
+    #0284c7 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .hero-accent-text {
+  background: linear-gradient(
+    120deg,
+    #93c5fd 0%,
+    #60a5fa 48%,
+    #38bdf8 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glossy Primary CTA Button */
+.btn-glossy {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-primary) 80%, #ffffff) 0%,
+    var(--accent-primary) 52%,
+    color-mix(in srgb, var(--accent-primary) 82%, #090e1a) 100%
+  );
+  box-shadow:
+    0 12px 24px -10px color-mix(in srgb, var(--accent-primary) 62%, transparent),
+    0 2px 5px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-glossy:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 16px 30px -10px color-mix(in srgb, var(--accent-primary) 70%, transparent),
+    0 4px 10px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+}
+
+.btn-glossy:active:not(:disabled) {
+  transform: translateY(0px) scale(0.99);
+  filter: brightness(0.98);
+}
+
+/* Tactile Glass Action Cards (e.g. Preview buttons) */
+.glass-action-btn {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(255, 255, 255, 0.6) 100%
+  );
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 10px 24px -14px rgba(15, 23, 42, 0.24),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-action-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 16px 32px -14px rgba(15, 23, 42, 0.3),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.glass-action-btn:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+.dark .glass-action-btn {
+  background: linear-gradient(
+    180deg,
+    rgba(36, 46, 68, 0.72) 0%,
+    rgba(20, 26, 40, 0.58) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 12px 26px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.dark .glass-action-btn:hover {
+  box-shadow:
+    0 18px 34px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Clean, legible NTA / TCS iON CBT styling with crisp sans digits */
 .cbt-root {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif;
+  font-family: "Plus Jakarta Sans", "Segoe UI", Arial, Helvetica, sans-serif;
   background: #ffffff;
   color: #1a1a1a;
+}
+
+.cbt-root .font-mono-tabular {
+  font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
 .cbt-root .katex {
