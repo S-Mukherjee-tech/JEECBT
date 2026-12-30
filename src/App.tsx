@@ -55,7 +55,7 @@ import {
   safeFetchJson,
 } from "./lib/apiClient";
 
-const MAX_PAGES_PER_BATCH = 2; // Keeps every request fast and comfortably under Vercel's 4.5 MB body limit
+const MAX_PAGES_PER_BATCH = 4; // Uses 50% fewer API calls while staying comfortably under Vercel's 4.5 MB cap
 
 export default function App() {
   const [view, setView] = useState<AppView>("home");
@@ -106,7 +106,7 @@ export default function App() {
   }, [themeSettings]);
 
   const activeWallpaper = useMemo(
-    () => WALLPAPERS.find((w) => w.id === themeSettings.wallpaper) ?? WALLPAPERS[1],
+    () => WALLPAPERS.find((w) => w.id === themeSettings.wallpaper) ?? WALLPAPERS[0],
     [themeSettings.wallpaper]
   );
 

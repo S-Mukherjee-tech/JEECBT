@@ -99,7 +99,7 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({
             <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200 mb-2">
               Wallpaper
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-2 gap-3">
               {WALLPAPERS.map((wp) => {
                 const selected = settings.wallpaper === wp.id;
                 return (

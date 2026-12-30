@@ -20,32 +20,16 @@ export const WALLPAPERS: Array<{
     name: "Alpine Dusk",
     url: "/src/assets/images/wallpaper_alpine_dusk_1798550262333.jpg",
     suggestedMode: "dark",
-    scrimLight: "rgba(241, 245, 249, 0.36)",
-    scrimDark: "rgba(10, 15, 26, 0.48)",
-  },
-  {
-    id: "coastal",
-    name: "Coastal Morning",
-    url: "/src/assets/images/wallpaper_coastal_morning_1798550260586.jpg",
-    suggestedMode: "light",
-    scrimLight: "rgba(255, 255, 255, 0.25)",
-    scrimDark: "rgba(15, 23, 42, 0.56)",
+    scrimLight: "rgba(241, 245, 249, 0.64)",
+    scrimDark: "rgba(10, 15, 26, 0.46)",
   },
   {
     id: "obsidian",
     name: "Obsidian Waves",
     url: "/src/assets/images/wallpaper_obsidian_waves_1798550262698.jpg",
     suggestedMode: "dark",
-    scrimLight: "rgba(248, 250, 252, 0.48)",
-    scrimDark: "rgba(8, 11, 18, 0.4)",
-  },
-  {
-    id: "dunes",
-    name: "Warm Dunes",
-    url: "/src/assets/images/wallpaper_warm_dunes_1798550262801.jpg",
-    suggestedMode: "light",
-    scrimLight: "rgba(255, 252, 246, 0.24)",
-    scrimDark: "rgba(18, 16, 14, 0.55)",
+    scrimLight: "rgba(248, 250, 252, 0.72)",
+    scrimDark: "rgba(8, 11, 18, 0.36)",
   },
 ];
 
@@ -62,8 +46,8 @@ export const ACCENTS: Array<{
 ];
 
 export const DEFAULT_THEME: ThemeSettings = {
-  mode: "light",
-  wallpaper: "coastal",
+  mode: "dark",
+  wallpaper: "alpine",
   accent: "blue",
   glassBlur: 24,
   soundCue: true,

@@ -80,15 +80,17 @@ export async function safeFetchJson<T>(url: string, init?: RequestInit): Promise
         ? String((parsed as { error?: unknown }).error ?? "")
         : "";
     const message = serverMsg || summarizeNonJsonBody(rawText, resp.status);
+    const isRateLimited = resp.status === 429 || /rate.?limit|daily limit|quota/i.test(message);
     const isSplitRetryable =
-      resp.status === 413 ||
-      resp.status === 502 ||
-      resp.status === 503 ||
-      resp.status === 504 ||
-      resp.status === 408 ||
-      /timeout|parsed|malformed|payload|busy/i.test(message);
+      !isRateLimited &&
+      (resp.status === 413 ||
+        resp.status === 502 ||
+        resp.status === 503 ||
+        resp.status === 504 ||
+        resp.status === 408 ||
+        /timeout|parsed|malformed|payload|busy/i.test(message));
     const isRetryable =
-      isSplitRetryable || resp.status === 429 || resp.status === 500;
+      !isRateLimited && (isSplitRetryable || resp.status === 500);
     throw new ApiHttpError(resp.status, message, {
       isRetryable,
       isSplitRetryable,

@@ -291,7 +291,7 @@ export const HomeStudio: React.FC<HomeStudioProps> = ({
         {/* Bold Editorial Hero + Liquid Glass Converter */}
         <section id="converter" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-11 items-center">
           {/* Left Hero Statement */}
-          <div className="lg:col-span-5 text-center lg:text-left space-y-6">
+          <div className="lg:col-span-5 min-w-0 text-center lg:text-left space-y-6">
             <h1
               className="text-slate-950 dark:text-white font-extrabold tracking-[-0.038em] leading-[1.03] mx-auto lg:mx-0 max-w-xl"
               style={{
@@ -311,11 +311,11 @@ export const HomeStudio: React.FC<HomeStudioProps> = ({
             </p>
 
             {/* Upgraded Glass Preview Action Buttons */}
-            <div className="pt-1 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+            <div className="pt-1 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-stretch justify-center lg:justify-start gap-3 w-full max-w-lg mx-auto lg:mx-0 lg:max-w-[19rem]">
               <button
                 type="button"
                 onClick={() => onOpenSamplePaper("mains")}
-                className="group glass-action-btn px-3.5 py-2.5 rounded-2xl text-left flex items-center gap-3 cursor-pointer"
+                className="group glass-action-btn px-3.5 py-2.5 rounded-2xl text-left flex items-center gap-3 cursor-pointer flex-1 min-w-0"
               >
                 <span
                   className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
@@ -328,10 +328,10 @@ export const HomeStudio: React.FC<HomeStudioProps> = ({
                   <MonitorCheck className="w-[18px] h-[18px]" strokeWidth={2.2} />
                 </span>
                 <span className="flex-1 min-w-0 pr-1">
-                  <span className="block text-[13.5px] font-bold text-slate-950 dark:text-white leading-tight whitespace-nowrap">
+                  <span className="block text-[13.5px] font-bold text-slate-950 dark:text-white leading-tight truncate">
                     Preview JEE Main
                   </span>
-                  <span className="block text-[11.5px] font-medium text-slate-600 dark:text-slate-300 leading-tight mt-0.5 whitespace-nowrap">
+                  <span className="block text-[11.5px] font-medium text-slate-600 dark:text-slate-300 leading-tight mt-0.5 truncate">
                     NTA style demo
                   </span>
                 </span>
@@ -344,7 +344,7 @@ export const HomeStudio: React.FC<HomeStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenSamplePaper("advanced")}
-                className="group glass-action-btn px-3.5 py-2.5 rounded-2xl text-left flex items-center gap-3 cursor-pointer"
+                className="group glass-action-btn px-3.5 py-2.5 rounded-2xl text-left flex items-center gap-3 cursor-pointer flex-1 min-w-0"
               >
                 <span
                   className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
@@ -357,10 +357,10 @@ export const HomeStudio: React.FC<HomeStudioProps> = ({
                   <Layers className="w-[18px] h-[18px]" strokeWidth={2.2} />
                 </span>
                 <span className="flex-1 min-w-0 pr-1">
-                  <span className="block text-[13.5px] font-bold text-slate-950 dark:text-white leading-tight whitespace-nowrap">
+                  <span className="block text-[13.5px] font-bold text-slate-950 dark:text-white leading-tight truncate">
                     Preview Advanced
                   </span>
-                  <span className="block text-[11.5px] font-medium text-slate-600 dark:text-slate-300 leading-tight mt-0.5 whitespace-nowrap">
+                  <span className="block text-[11.5px] font-medium text-slate-600 dark:text-slate-300 leading-tight mt-0.5 truncate">
                     IIT multi-section
                   </span>
                 </span>
@@ -373,7 +373,7 @@ export const HomeStudio: React.FC<HomeStudioProps> = ({
           </div>
 
           {/* Right Liquid Glass Converter Card */}
-          <div className="lg:col-span-7 w-full">
+          <div className="lg:col-span-7 min-w-0 w-full">
             <div className="liquid-glass rounded-[28px] p-5 sm:p-7 text-slate-900 dark:text-slate-100 space-y-5">
               {/* Step 1: Pattern Selector */}
               <div>

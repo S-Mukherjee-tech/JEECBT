@@ -5,8 +5,60 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/png",
   "image/webp",
 ]);
-export const MAX_PAGES_PER_BATCH = 4;
+export const MAX_PAGES_PER_BATCH = 6;
 export const MAX_IMAGE_BASE64_LENGTH = 4_200_000; // ~3.1 MB decoded ceiling (fits Vercel limits cleanly)
+
+const MODEL_CHAIN: Array<{
+  model: string;
+  thinkingLevel: "low" | "minimal";
+}> = [
+  { model: "gemini-helium", thinkingLevel: "low" },
+  { model: "gemini-3.5-flash-lite", thinkingLevel: "minimal" },
+];
+
+// In-memory cooldown so we skip a model that already hit its rate limit/daily cap
+const modelCooldownUntil = new Map<string, number>();
+
+function getErrorStatus(err: unknown): number {
+  if (!err || typeof err !== "object") return 500;
+  const e = err as { status?: number; statusCode?: number; code?: number };
+  if (typeof e.status === "number") return e.status;
+  if (typeof e.statusCode === "number") return e.statusCode;
+  return 500;
+}
+
+function getErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (err && typeof err === "object" && "message" in err) {
+    return String((err as { message?: unknown }).message ?? "");
+  }
+  return "";
+}
+
+function isDailyQuotaError(err: unknown): boolean {
+  const status = getErrorStatus(err);
+  const msg = getErrorMessage(err);
+  return (
+    (status === 429 || /rate.?limit|too_many_requests|resource_exhausted/i.test(msg)) &&
+    /per day|daily|requests per day|retry in\s+\d+\s*(h|m)/i.test(msg)
+  );
+}
+
+function isRateLimitError(err: unknown): boolean {
+  const status = getErrorStatus(err);
+  const msg = getErrorMessage(err);
+  return status === 429 || /rate.?limit|too_many_requests|resource_exhausted/i.test(msg);
+}
+
+function parseRetryDelayMs(err: unknown): number {
+  const msg = getErrorMessage(err);
+  const hMatch = msg.match(/(\d+)\s*h/i);
+  const mMatch = msg.match(/(\d+)\s*m/i);
+  if (hMatch) return Math.min(6 * 60 * 60 * 1000, Number(hMatch[1]) * 60 * 60 * 1000);
+  if (mMatch) return Math.min(60 * 60 * 1000, Number(mMatch[1]) * 60 * 1000);
+  if (isDailyQuotaError(err)) return 15 * 60 * 1000;
+  return 60 * 1000;
+}
 
 export interface IncomingPage {
   pageNumber: number;
@@ -101,23 +153,56 @@ export async function callWithRetry<T>(fn: () => Promise<T>, maxRetries = 2): Pr
       return await fn();
     } catch (err: unknown) {
       lastError = err;
-      const status =
-        (err as { status?: number; statusCode?: number; code?: number })?.status ??
-        (err as { status?: number; statusCode?: number; code?: number })?.statusCode;
+      // Never burn retries on daily quota exhaustion or hard 429 rate limits
+      if (isRateLimitError(err)) {
+        break;
+      }
+      const status = getErrorStatus(err);
       const isRetryable =
-        status === 429 ||
         status === 500 ||
         status === 502 ||
         status === 503 ||
         status === 504 ||
         (err instanceof Error &&
-          /timeout|temporar|overloaded|rate limit|malformed json|fetch failed|econnreset/i.test(
+          /timeout|temporar|overloaded|malformed json|fetch failed|econnreset/i.test(
             err.message
           ));
       if (!isRetryable || attempt === maxRetries) {
         break;
       }
       await sleep(650 * Math.pow(2, attempt));
+    }
+  }
+  throw lastError;
+}
+
+async function runWithModelFallback<T>(
+  runner: (config: { model: string; thinkingLevel: "low" | "minimal" }) => Promise<T>
+): Promise<T> {
+  const now = Date.now();
+  const activeModels = MODEL_CHAIN.filter(
+    (entry) => (modelCooldownUntil.get(entry.model) ?? 0) <= now
+  );
+  // If every model is in cooldown, still try the fallback chain once in case quota reset
+  const candidates = activeModels.length > 0 ? activeModels : [...MODEL_CHAIN].reverse();
+
+  let lastError: unknown;
+  for (const candidate of candidates) {
+    try {
+      return await callWithRetry(() => runner(candidate), 1);
+    } catch (err) {
+      lastError = err;
+      if (isRateLimitError(err)) {
+        const cooldownMs = parseRetryDelayMs(err);
+        modelCooldownUntil.set(candidate.model, Date.now() + cooldownMs);
+        console.warn(
+          `[extraction] ${candidate.model} hit rate limit; cooling down for ${Math.round(
+            cooldownMs / 1000
+          )}s and switching model if available.`
+        );
+        continue;
+      }
+      throw err;
     }
   }
   throw lastError;
@@ -359,11 +444,14 @@ export function extractGeminiError(err: unknown): { status: number; message: str
         "Gemini API key is missing or invalid. Add a valid GEMINI_API_KEY in your hosting Environment Variables (or Settings > Secrets in AI Studio).",
     };
   }
-  if (/RESOURCE_EXHAUSTED/i.test(rawMessage) || status === 429) {
+  if (/RESOURCE_EXHAUSTED|too_many_requests|rate limit/i.test(rawMessage) || status === 429) {
+    const retryMatch = rawMessage.match(/retry in\s+([0-9hms\s.]+)/i);
+    const waitHint = retryMatch ? ` Retry in ${retryMatch[1].trim()}.` : "";
     return {
       status: 429,
-      message:
-        "Rate limit or quota reached while extracting pages. Wait a moment and retry, or check your Gemini API quota.",
+      message: isDailyQuotaError(err)
+        ? `Free-tier daily limit reached for PDF extraction.${waitHint} You can try again after reset or check your quota at aistudio.google.com/rate-limit.`
+        : `Rate limit reached while extracting pages.${waitHint} Wait a moment and retry, or check your quota at aistudio.google.com/rate-limit.`,
     };
   }
   if (/malformed JSON/i.test(rawMessage)) {
@@ -454,10 +542,9 @@ export async function runPageExtraction(params: {
       .join(", ")}. Ensure every question's pageNumber matches the exact page label shown above it.`,
   });
 
-  // Use "low" thinking for fast, reliable extraction within serverless timeouts
-  const interaction = await callWithRetry(async () => {
+  return runWithModelFallback(async ({ model, thinkingLevel }) => {
     const result = await ai.interactions.create({
-      model: "gemini-helium",
+      model,
       system_instruction: buildExtractionSystemInstruction(
         params.examPattern,
         params.previousContext
@@ -465,7 +552,7 @@ export async function runPageExtraction(params: {
       input: contentBlocks,
       store: false,
       generation_config: {
-        thinking_level: "low",
+        thinking_level: thinkingLevel,
       },
       response_format: {
         type: "text",
@@ -481,8 +568,6 @@ export async function runPageExtraction(params: {
       answerKeys: [],
     });
   });
-
-  return interaction;
 }
 
 export async function runAnswerKeyExtraction(params: {
@@ -514,15 +599,15 @@ export async function runAnswerKeyExtraction(params: {
     text: "Extract all question numbers, optional subject (Physics/Chemistry/Mathematics if specified), correctOptions (array of uppercase letters like ['A'] or ['A','C']), or numericalAnswer (string). Convert (1)/(2)/(3)/(4) to A/B/C/D.",
   });
 
-  return callWithRetry(async () => {
+  return runWithModelFallback(async ({ model, thinkingLevel }) => {
     const result = await ai.interactions.create({
-      model: "gemini-helium",
+      model,
       system_instruction:
         "You accurately parse JEE Main and JEE Advanced answer keys from tables, text lists, or scanned PDF images into structured JSON.",
       input: contentBlocks,
       store: false,
       generation_config: {
-        thinking_level: "low",
+        thinking_level: thinkingLevel,
       },
       response_format: {
         type: "text",

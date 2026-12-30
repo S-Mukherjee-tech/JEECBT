@@ -4,7 +4,7 @@ import type {
   ExamPaper,
   ThemeSettings,
 } from "../types/exam";
-import { DEFAULT_THEME } from "./defaults";
+import { DEFAULT_THEME, WALLPAPERS } from "./defaults";
 
 const KEYS = {
   papers: "parikshacbt_papers_v1",
@@ -17,7 +17,9 @@ export function loadThemeSettings(): ThemeSettings {
   try {
     const raw = localStorage.getItem(KEYS.theme);
     if (!raw) return DEFAULT_THEME;
-    return { ...DEFAULT_THEME, ...(JSON.parse(raw) as Partial<ThemeSettings>) };
+    const merged = { ...DEFAULT_THEME, ...(JSON.parse(raw) as Partial<ThemeSettings>) };
+    const validWallpaper = WALLPAPERS.some((w) => w.id === merged.wallpaper);
+    return validWallpaper ? merged : { ...merged, wallpaper: DEFAULT_THEME.wallpaper };
   } catch {
     return DEFAULT_THEME;
   }

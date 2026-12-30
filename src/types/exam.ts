@@ -167,7 +167,7 @@ export interface AttemptRecord {
   questionResults: QuestionEvalResult[];
 }
 
-export type WallpaperId = 'alpine' | 'coastal' | 'obsidian' | 'dunes';
+export type WallpaperId = 'alpine' | 'obsidian';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type AccentId = 'blue' | 'slate' | 'emerald' | 'amber';
 
